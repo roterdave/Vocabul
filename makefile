@@ -1,0 +1,24 @@
+CC = gcc
+OBJECTS = main.o helpfunctions.o Tablefunctions.o IndexFunctions.o
+CFLAGS = -g -Wall -Wextra -std=c11 
+
+all: Vocabul
+
+Vocabul: $(OBJECTS)
+	
+	$(CC) $(OBJECTS)
+	
+main.o: main.c
+	$(CC) $(CFLAGS) -c main.c 
+
+helpfunctions.o: helpfunctions.c
+	$(CC) $(CFLAGS) -c helpfunctions.c 
+
+Tablefunctions.o: Tablefunctions.c
+	$(CC) $(CFLAGS) -c Tablefunctions.c
+
+IndexFunctions.o: IndexFunctions.c
+	$(CC) $(CFLAGS) -c IndexFunctions.c
+
+clean: 
+	rm *.o a.out

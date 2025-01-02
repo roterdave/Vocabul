@@ -1,0 +1,24 @@
+Memory corruption
+
+Beim Bauen von Vocabul ist ein bizzarer memory overwrite Fehler passiert. Meine Funktion secureCharInput hat mit der Hilfe der Funktion strcspn in den Speicherplatz
+eines anderen Arrays hineingeschrieben:
+
+25		str[strcspn(str, "\n")] = 0; //remove \n at the end of the input string
+(gdb) n
+Hardware watchpoint 2: sizeTable
+
+Old value = {10, 5}
+New value = {0, 5}
+secureCharInput (str=0x7fffffffdd6f "a", wordlength=1) at helpfunctions.c:26
+
+(gdb) print ptrMenu
+$1 = 0x7fffffffdd6f ""
+(gdb) print &sizeTable[0]
+$2 = (int *) 0x7fffffffdd70
+
+Die Adressen von ptrMenu und sizeTable liegen bloss ein Byte voneinander entfernt. Mit der Zeile 25 von secureCharInput wurde damit sizeTable[0] zu 0 verändert.
+
+Tools valgrind --leak-check=yes ./a.out
+
+gdb a.out
+	watch sizeTable

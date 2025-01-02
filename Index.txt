@@ -1,0 +1,46 @@
+50, 19
+ Anna  100000  100007 
+ Beat  100001 
+ Geri  100000 
+ Grum  100009 
+ Gubler  100003 
+ Kro  100009 
+ Lola  100008 
+ Rerat  100003 
+ Sissi  100005 
+ Toi  100007 
+ Tom  100002 
+ Viola  100002 
+ Walther  100005 
+ Werner  100006 
+ Witschi  100008 
+ Zander  100001 
+ Zorro  100004 
+ armin  100006 
+ tamin  100004 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
