@@ -22,11 +22,13 @@ int secureIntInput(void){
 }	
 char *secureCharInput(char*str, size_t wortlaenge){
 	char buff[300];
+	char c;//hack char um den \n im stream zu fressen
 	int laenge = wortlaenge;
 	int i = 0;
 	memset( buff, '\0', sizeof( buff ));
-	setvbuf(stdin, buff, _IOFBF, 300);
-	fflush(stdin);	
+	//setvbuf(stdin, buff, _IOFBF, 300);
+	//fflush(stdin);	
+	scanf("%c", &c);//vor fgets das \n aus dem stream entfernen setvbuf führt zu memory corruption
 	fgets(buff, 299, stdin);
 	do { 	if (buff[i] != '\n'){ i++;}
 			else {break;}
