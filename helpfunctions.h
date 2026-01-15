@@ -51,7 +51,7 @@ void* generic_realloc(void* data, size_t sizeData, int num);
 
 /* a generic initializer function to initialize any array of structs.*/
 
-int generic_initializer(void* tab, int sizeData, int num);
+int generic_initializer(void* tab, size_t sizeData, int num);
 
 int createFile(void);
 

@@ -1,9 +1,12 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
+#include<time.h>
 #include"helpfunctions.h"
-#include"Tablefunctions.h"
 #include"IndexFunctions.h"
+#include"eingabe.h"
+#include"idnummer.h"
+#include"Tablefunctions.h"
 
 
 
@@ -73,26 +76,28 @@ WORT* reallocWordlist(int* size, WORT* original){
 }
 
 void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, int* sizeIndex){
-	int i, result;
-	int num = 0;
+	int i, result = 1;
+	int num = 1;
 	int ID_Nummer_Sprache = 0;
 	char	Sprache_1[word_length];
 	char	Sprache_2[word_length];
-	char eingabe [word_length];
+	//char eingabe [word_length];
 	char yn;
 	char* ptryn = &yn;
-	char quit [] = {"quit"};
+	//char quit [] = {"quit"};
 	memset (Sprache_1, '\0', word_length);
 	memset (Sprache_2, '\0', word_length);
 	SPRACHEN* languageTable;
-	int sizeData = sizeof(SPRACHEN);
-	printf("sizeData %d\n", sizeData);
+	size_t sizeData = sizeof(SPRACHEN);
+	printf("sizeData %zu\n", sizeData);
 	num = getNum(num);
 	languageTable = generic_malloc(sizeData, num);
 	generic_initializer(languageTable, sizeData, num);
 	openLanguageList(num, languageTable);
+	
 		printf("Wählen Sie die erste Sprache\n");
-	printf("num = %d", num);	
+		printf("num = %d", num);	
+	
 	for (i=0; i<num; i++){
 		printf(" %s\n", languageTable[i].Sprache);
 		}
@@ -101,19 +106,24 @@ void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, in
 	
 		for (i=0; i<num; i++){
 			result = strcmp(Sprache_1, languageTable[i].Sprache);
-			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; break;}
+			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; 
+				printf(" %s ist bereits in in der Datenbank vorhanden\n", languageTable[i].Sprache);
+				break;}
 		
 		}
+		if (result != 0){
+			
 		printf("Die Sprache, welche Sie eingeben haben, ist noch nicht in der Datenbank.\n");
 		printf("Möchten Sie %s der Datenbank hinzufügen? (y/n)\n", Sprache_1);
 		
 		secure_Char_Input(ptryn);
-		
+	
 		if (yn == 'y'){ 		
 			languageTable = generic_realloc(languageTable, sizeData, num+1);
-			generic_initializer(languageTable, sizeData, num+1);
+			
 			strcpy(languageTable[num-1].Sprache, Sprache_1); }
-			num ++;
+			num++;
+		}
 			printf("Wählen Sie die zweite Sprache\n");
 		
 	for (i=0; i<num; i++){
@@ -124,9 +134,12 @@ void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, in
 	
 		for (i=0; i<num; i++){
 			result = strcmp(Sprache_2, languageTable[i].Sprache);
-			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; break;}
-		
+			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; 
+					printf(" %s ist bereits in in der Datenbank vorhanden\n", languageTable[i].Sprache);
+					break;}
 		}
+		
+		if (result != 0){
 		printf("Die Sprache, welche Sie eingeben haben, ist noch nicht in der Datenbank.\n");
 		printf("Möchten Sie %s der Datenbank hinzufügen? (y/n)\n", Sprache_2);
 		
@@ -134,28 +147,37 @@ void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, in
 		
 		if (yn == 'y'){ 			
 			languageTable = generic_realloc(languageTable, sizeData, num+1);
-			generic_initializer(languageTable, sizeData, num+1);
+			
 			strcpy(languageTable[num-1].Sprache, Sprache_2); }
-			num ++;
+			num++;
+		}	
+			
 			
 		saveNum(num);
 		saveLanguageList(num,languageTable);
 		free(languageTable);
-
-	do{
-		printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit') \n", Sprache_1);
 		
-		secureCharInput(eingabe, word_length);
-		result = strcmp(eingabe, quit);
-				if(result == 0)return ;
-				else{strcpy(woerterListe[size[1]].Wort_Sprache_1, eingabe);}
-		memset(eingabe, '\0', word_length);			
-		printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit')\n", Sprache_2);
-		secureCharInput(eingabe, word_length);
-		result = strcmp(eingabe, quit);
-				if(result == 0)return ;
-				else{strcpy(woerterListe[size[1]].Wort_Sprache_2, eingabe);}
-		memset(eingabe, '\0', word_length);			
+		int sizeEingabe = 0;
+		int * ptsizeEingabe = & sizeEingabe;
+		SERVICETOOL* servicetool;
+		servicetool = getServicetool(servicetool);
+		EINGABE* eingabe;
+		eingabe = wordInput(servicetool, Sprache_1, Sprache_2, ptsizeEingabe);
+		i= 0;
+	for (i=0; i<sizeEingabe;i++){
+		//printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit') \n", Sprache_1);
+		
+		//secureCharInput(eingabe, word_length);
+		//result = strcmp(eingabe, quit);
+				//if(result == 0)break ;
+				strcpy(woerterListe[size[1]].Wort_Sprache_1, eingabe[i].Wort_Sprache_1);
+		//memset(eingabe, '\0', word_length);			
+		//printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit')\n", Sprache_2);
+		//secureCharInput(eingabe, word_length);
+		//result = strcmp(eingabe, quit);
+				//if(result == 0)break ;
+				strcpy(woerterListe[size[1]].Wort_Sprache_2, eingabe[i].Wort_Sprache_2);
+		//memset(eingabe, '\0', word_length);			
 		
 		woerterListe[size[1]].ID_Nummer=100000+size[1];
 		*Index=indexingEntry(size[1], woerterListe, Index, sizeIndex);
@@ -163,8 +185,10 @@ void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, in
 		//Test ob es genug Speicherplatz hat
 		if(size[1]+1>=size[0]){*ptr=reallocWordlist(size, woerterListe); size[0]=size[1]+20;}
 		woerterListe=*ptr;
-	}while (quit);
+	}
 	
+	free(servicetool);
+	free(eingabe);
 }//woerterEingabe
 
 void woerterAusgabe(int size[1], WORT* woerterListe){

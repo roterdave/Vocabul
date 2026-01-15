@@ -22,27 +22,32 @@ int secureIntInput(void){
 }	
 char *secureCharInput(char*str, size_t wortlaenge){
 	char buff[300];
-	char c;//hack char um den \n im stream zu fressen
-	int laenge = wortlaenge;
-	int i = 0;
+	//char c;//hack char um den \n im stream zu fressen
+	size_t laenge = wortlaenge;
+	unsigned i = 0;
 	memset( buff, '\0', sizeof( buff ));
 	//setvbuf(stdin, buff, _IOFBF, 300);
 	//fflush(stdin);	
-	scanf("%c", &c);//vor fgets das \n aus dem stream entfernen setvbuf führt zu memory corruption
+	//scanf("%c", &c);//vor fgets das \n aus dem stream entfernen setvbuf führt zu memory corruption
+	//if (c != '\n') {buff[0] = c;};
+	
 	fgets(buff, 299, stdin);
+	
+	//while ((getchar()) != '\n');
+	
 	do { 	if (buff[i] != '\n'){ i++;}
 			else {break;}
-		}
-	while (buff[i] != '\n');
+		}while(buff[i] != '\n');
+	
 	
 	if (i>laenge){
-		printf(" Ihre Eingabe ist zu lange. Sie dürfen nicht mehr als %d Buchstaben verwenden\n", laenge);
+		printf(" Ihre Eingabe ist zu lange. Sie dürfen nicht mehr als %zu Buchstaben verwenden\n", laenge);
 		secureCharInput(str, wortlaenge);
 		}
-	else{
+	
 	memcpy(str, buff, laenge);
 	str[strcspn(str, "\n")] = 0; //remove \n at the end of the input string
-	 }  
+	 
 	return str;
 }
 
@@ -50,6 +55,9 @@ char *secure_Char_Input(char*c){
 	char* buffer = malloc(sizeof(char)*3);
 	char d;
 	fgets(buffer, 2, stdin);
+	
+	while ((getchar()) != '\n');
+	
 		d = buffer[0];
 		if(isalpha(d)) {*c=d;}
 		else {printf("Please enter a letter");
@@ -177,7 +185,7 @@ void* generic_realloc(void* data, size_t sizeData, int num){
 }
 
 
-int generic_initializer(void* tab, int sizeData, int num){
+int generic_initializer(void* tab, size_t sizeData, int num){
 	memset(tab, 0, num*sizeData);
 	
 	return 1;
@@ -213,7 +221,8 @@ void openLanguageList( int num , SPRACHEN* tab){
 	}
 		
 		for(i=0;i<num;i++)
-		fread(&tab[i], sizeof(SPRACHEN),1,f);
+		//fread(&tab[i], sizeof(SPRACHEN),1,f);
+		fscanf(f,"%s",tab[i].Sprache);
 		
 		fclose(f);		
 	}
@@ -229,7 +238,8 @@ void saveLanguageList(int num, SPRACHEN* tab) {
     }
 	
     for (i=0;i<num;i++){
-		fwrite (&tab[i], sizeof(SPRACHEN), 1, f);
+		//fwrite (&tab[i], sizeof(SPRACHEN), 1, f);
+		fprintf(f, "%s \n", tab[i].Sprache);
 	 }
 	 
         fclose(f);
@@ -240,14 +250,14 @@ void saveNum(int num) {
 	
 	
 	FILE *f;
-	f = fopen("Num.bin", "w");
+	f = fopen("Num.txt", "w");
 	if (f == NULL)
     {
         fprintf(stderr, "\nError opening file\n");
         exit (1);
 	}
-		
-		fwrite(&num,sizeof(int),1,f);
+		fprintf(f, "%d", num);
+		//fwrite(&num,sizeof(int),1,f);
 		
      fclose(f);
 	 }
@@ -255,14 +265,14 @@ void saveNum(int num) {
 int getNum(int num){
 		
 		FILE *f;
-	f = fopen("Num.bin", "r");
+	f = fopen("Num.txt", "r");
 	if (f== NULL){
 		fprintf(stderr, "\n Error opening file\n");
 		num = 1;
 		saveNum(num);
 		exit (1);}
-	
-		fread(&num, sizeof(int),1,f);
+		fscanf(f, "%d ", &num);
+		//fread(&num, sizeof(int),1,f);
 		
 		fclose(f);
 		

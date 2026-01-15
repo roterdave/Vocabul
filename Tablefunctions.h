@@ -5,8 +5,11 @@
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
+#include<time.h>
 #include"helpfunctions.h"
 #include"IndexFunctions.h"
+#include"eingabe.h"
+#include"idnummer.h"
 
 
 

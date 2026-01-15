@@ -1,5 +1,5 @@
 CC = gcc
-OBJECTS = main.o helpfunctions.o Tablefunctions.o IndexFunctions.o
+OBJECTS = main.o helpfunctions.o Tablefunctions.o IndexFunctions.o idnummer.o eingabe.o
 CFLAGS = -g -Wall -Wextra -std=c11 
 
 all: Vocabul
@@ -20,5 +20,11 @@ Tablefunctions.o: Tablefunctions.c
 IndexFunctions.o: IndexFunctions.c
 	$(CC) $(CFLAGS) -c IndexFunctions.c
 
+idnummer.o: idnummer.c
+	$(CC) $(CFLAGS) -c idnummer.c
+	
+eingabe.o: eingabe.c
+	$(CC) $(CFLAGS) -c eingabe.c
+ 
 clean: 
 	rm *.o a.out
