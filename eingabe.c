@@ -61,8 +61,10 @@ EINGABE* wordInput(SERVICETOOL* servicetool, char* Sprache_1, char* Sprache_2, i
 		strcpy(eingabe[i].Wort_Sprache_2, word);
 		memset(word, '\0', word_length);
 		
-		eingabe[i].ID_Nummer = askID_Nummer(servicetool)+1;
 		incrementID_Nummer(servicetool);
+		eingabe[i].ID_Nummer = askID_Nummer(servicetool);
+		
+		
 		
 		if(i == sizeEingabe-1){ 
 			eingabe = (EINGABE*) realloc( eingabe, sizeStructEingabe * (sizeEingabe +10));

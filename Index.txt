@@ -1,46 +1,60 @@
-50, 19
- Anna  100000  100007 
- Beat  100001 
- Geri  100000 
- Grum  100009 
- Gubler  100003 
- Kro  100009 
- Lola  100008 
- Rerat  100003 
- Sissi  100005 
- Toi  100007 
- Tom  100002 
- Viola  100002 
- Walther  100005 
- Werner  100006 
- Witschi  100008 
- Zander  100001 
- Zorro  100004 
- armin  100006 
- tamin  100004 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+ 70,  59 
+(Adverb);  10 
+1;  1  2  3  4  5 
+103;  6  7  8  9  10  11  12  13  14  15  16  17  18 
+Bonne Chance;  1  2  3  4  5 
+Deutsch;  1  2  3  4  5  6  7  8  9  10  11  12  13  14  15  16  17  18 
+Emploi des mots;  6  7  8  9  10  11  12  13  14  15  16  17  18 
+Französisch;  1  2  3  4  5  6  7  8  9  10  11  12  13  14  15  16  17  18 
+Hund;  1 
+List;  17 
+Lüge;  12 
+Lügner;  13 
+Lügnerin;  14 
+Ritter;  4 
+Schönheit;  3 
+Vorwand;  15 
+Wahrheit;  6 
+a;  2 
+aufrichtig;  8 
+beauté;  3 
+chevalier;  4 
+chien;  1 
+der;  1  4  13  15 
+die;  3  6  12  14  17 
+dire;  2 
+es;  2 
+franc;  9 
+franche;  9 
+franchement;  10 
+freimütig;  9  10 
+gibt;  2 
+il;  2 
+la;  3  6  14  17 
+le;  1  4  12  13  15 
+listig;  18 
+lügen;  11 
+mensonge;  12 
+menteur;  13 
+menteuse;  14 
+mentir;  11 
+n;  2 
+nichts;  2 
+prétexte;  15 
+quatre;  5 
+rien;  2 
+ruse;  17 
+rusé;  18 
+rusée;  18 
+sagen;  2 
+sincère;  8 
+tromper;  16 
+täuschen;  16 
+vier;  5 
+vrai;  7 
+vraie;  7 
+vérité;  6 
+wahr;  7 
+y;  2 
+zu;  2 
+à;  2 

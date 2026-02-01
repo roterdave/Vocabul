@@ -44,4 +44,9 @@ int saveServicetool(SERVICETOOL* servicetool);
 
 int openServicetool(SERVICETOOL* servicetool);
 
+int takeSizefromServicetool(SERVICETOOL* servicetool, int* size, int* sizeIndex);
+
+int saveSizeinServicetool(SERVICETOOL* servicetool, int* size, int* sizeIndex);
+
+
 #endif

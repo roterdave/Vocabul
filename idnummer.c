@@ -120,3 +120,21 @@ int64_t askID_Nummer(SERVICETOOL* servicetool){
 	return servicetool->ID_Nummer;
 };
 
+int takeSizefromServicetool(SERVICETOOL* servicetool, int* size, int* sizeIndex){
+		
+	size[0] = servicetool->sizeWordtable[0];
+	size[1] = servicetool->sizeWordtable[1];
+	
+	sizeIndex[0] = servicetool ->sizeIndex[0];
+	sizeIndex[1] = servicetool ->sizeIndex[1];
+	return 0;
+}
+ int saveSizeinServicetool(SERVICETOOL* servicetool, int* size, int* sizeIndex){
+	servicetool->sizeWordtable[0] = size[0];
+	servicetool->sizeWordtable[1] = size[1];
+	servicetool->sizeIndex[0] = sizeIndex[0];
+	servicetool->sizeIndex[1] = sizeIndex[1];
+	return 0;
+ }
+
+

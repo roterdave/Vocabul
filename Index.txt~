@@ -1,51 +1,71 @@
-50, 24 
- ,5 
- ,5 
- ,5 
- ,5 
- ,5 
- Anna  100000  100007 
- Beat  100001 
- Geri  100000 
- Grum  100009 
- Gubler  100003 
- Kro  100009 
- Lola  100008 
- Rerat  100003 
- Sissi  100005 
- Toi  100007 
- Tom  100002 
- Viola  100002 
- Walther  100005 
- Werner  100006 
- Witschi  100008 
- Zander  100001 
- Zorro  100004 
- armin  100006 
- tamin  100004 
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+ 70,  59 
+1;  1  2  7 
+16;  11 
+2;  3  4  5  6  8  9  10 
+Abend;  9 
+Baum;  2 
+Bonne Chance;  1  2  3  4  5  6 
+Deutsch;  1  2  3  4  5  6  8  9  10  11 
+Französisch;  1  2  3  4  5  6 
+Griechisch;  11 
+Guten;  8  9 
+Herr;  10 
+Ivrit;  7  8  9  10 
+Ivrit Schritt für Schritt;  7  8  9  10 
+Kantharos;  11 
+Kuh;  12 
+Levi;  10  10 
+Loch;  1 
+Museum;  6 
+Mühle;  5 
+Olymp;  11 
+Schiff;  4 
+Spanisch;  7 
+Tag;  8 
+Tür;  13 
+Wut;  12 
+adon;  10 
+arbre;  2 
+bateau;  4 
+beaucoup;  3 
+boker;  8 
+der;  11 
+die;  5  12  12  13 
+ein;  1  2  4  6 
+es;  3 
+gibt;  3 
+ho;  11 
+holà;  7 
+hä;  12 
+il;  3 
+la;  12  13 
+lachen;  3 
+le;  5 
+moulin;  5 
+musée;  6 
+mänin;  12 
+olympos;  11 
+porte;  13 
+rire;  3 
+shalom;  7 
+tov;  8  9 
+trou;  1 
+un;  1  2  4  6 
+vache;  12 
+viel;  3 
+y;  3 
+zu;  3 
+à;  3 
+äräw;  9 
+; 
+; 
+; 
+; 
+; 
+; 
+; 
+; 
+; 
+; 
+; 
+; 

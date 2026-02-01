@@ -5,13 +5,14 @@
 #include<stdlib.h>
 #include<string.h>
 #include"helpfunctions.h"
+#include"idnummer.h"
 
 #define word_length 30
 
 
 typedef struct tail {
 	
-	int IDNummer;
+	int64_t IDNummer;
 	
 	struct tail *next; 
 	
@@ -23,7 +24,7 @@ void getSizeIndex(int*sizeIndex);
 
 void openIndex(HEAD* Index, int* sizeIndex);
 	
-void saveIndex(int sizeIndex[0], HEAD* Index); 
+void saveIndex(SERVICETOOL* servicetool, HEAD* Index); 
 
 void* malloc_Index(size_t size, int* sizeIndex);
 
@@ -39,12 +40,12 @@ void walktrough_linkedList(HEAD* element, int position);
 
 void walktrough_linkedList_printFile(HEAD* element, int position, FILE* f );
 
-int walktrough_linkedList_search(HEAD* element, int position, int*listeIDNummern);
+int walktrough_linkedList_search(HEAD* element, int position, int64_t*listeIDNummern, int64_t** listeIDNummerndptr, int AnzahlIDNummern);
 
-int walktrough_linkedList_searchDelete(HEAD* element, int position, int IDNummer);
+int walktrough_linkedList_searchDelete(HEAD* element, int position, int64_t IDNummer);
 
-void freeIndex(HEAD* Index, int* sizeIndex);
+void freeIndex(HEAD* Index, SERVICETOOL* servicetool);
 
-void printIndex(HEAD* Index, int* sizeIndex);
+void printIndex(HEAD* Index, SERVICETOOL* servicetool);
 
 #endif

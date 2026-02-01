@@ -6,16 +6,25 @@
 #include<stdlib.h>
 #include<string.h>
 #include<time.h>
+#include<inttypes.h>
 #include"helpfunctions.h"
 #include"IndexFunctions.h"
 #include"eingabe.h"
 #include"idnummer.h"
 
 
+typedef struct {
+	
+	char Wort_Sprache_1[word_length];
+	char Wort_Sprache_2[word_length];
+	
+}ABFRAGE_ELEMENT;
+
+
 
 typedef struct {
 	
-	int		ID_Nummer;
+	int64_t		ID_Nummer;
 	char	Wort_Sprache_1[word_length];
 	char	Wort_Sprache_2[word_length];
 	char	Sprache_1[word_length];
@@ -23,41 +32,44 @@ typedef struct {
 	char    Lehrmittel[word_length];
 	char	Lektion[word_length];
 	char	Autor[word_length];
-	int		Tag;
-	int		Monat;
-	int		Jahr;
+	time_t  Datum;
 } WORT;
 
 
 
- WORT* speicherWort(int size[0]);
+ WORT* speicherWort(int64_t size);
  
- WORT* reallocWordlist(int size[0], WORT* original);
+ WORT* reallocWordlist(SERVICETOOL* servicetool, WORT* original);
  
- void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, int* sizeIndex);
+ void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  HEAD** Index);
  
- void woerterAusgabe(int size[1], WORT* woerterListe);
+ void woerterAusgabe(SERVICETOOL* servicetool, WORT* woerterListe);
  
- void saveWordlist(int size[0], WORT* woerterListe);
+ void saveWordlist(SERVICETOOL* servicetool, WORT* woerterListe);
  
- void openWordlist( int* size , WORT* woerterListe);
+ void openWordlist( int64_t size , WORT* woerterListe);
  
  void saveSize(int* size);
  
  int* getSize(int*size);
  
- WORT* createTable(int* sizeTable);
+ WORT* createTable(SERVICETOOL* servicetool);
  
  HEAD* indexingEntry(int element, WORT* woerterliste, HEAD** Index, int* sizeIndex);
  
- void searchElement (WORT* table, HEAD* Index, int* siztTable, int* sizeIndex);
+ void searchElement (WORT* table, HEAD* Index, SERVICETOOL* servicetool);
  
- int searchTable(WORT* table, int IDNummer, int n, int* ptr);
+ int searchAbfrage (HEAD* Index, char* Sprache, int64_t* listeIDNummern, int64_t** listeIDNummerndptr, SERVICETOOL* servicetool);
  
- void deleteElement(WORT* table, HEAD* index, int* sizeTable, int* sizeIndex);
+ int searchTable(WORT* table, int64_t IDNummer, int n, int* ptr);
  
- void deleteTableElement(WORT* table, int IDNummer, int* sizeTable, int*ptr);
+ void deleteElement(WORT* table, HEAD* index, SERVICETOOL* servicetool);
+ 
+ void deleteTableElement(WORT* table, int IDNummer, SERVICETOOL* servicetool, int*ptr);
 
-void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, int* sizeTable, int* sizeIndex);
+void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, SERVICETOOL* servictool);
+
+char *strremove(char *str, const char *sub);
+
 
 #endif

@@ -2,30 +2,34 @@
 #include<stdlib.h>
 #include<string.h>
 #include<time.h>
+#include<inttypes.h>
 #include"helpfunctions.h"
 #include"IndexFunctions.h"
 #include"eingabe.h"
 #include"idnummer.h"
 #include"Tablefunctions.h"
+#include"abfrage.h"
+
 
 
 
 
 
 //Funktion zur Reservierung des Speicherplatzes der Liste
- WORT* speicherWort(int size[0]){
+ WORT* speicherWort(int64_t size){
 	int i,j;
 
 		
-	WORT* woerterListe = (WORT*) malloc(size[0]*sizeof(WORT));
+	WORT* woerterListe = (WORT*) malloc(size*sizeof(WORT));
 	if (woerterListe==NULL){
 		printf("Fehler bei der Speicherreservierung!");
 		exit(1);}
 		
 		
 		//Initialisierung der Liste mit 0
-		for (i=0;i<size[0];i++){
+		for (i=0;i<size;i++){
 			woerterListe[i].ID_Nummer=0;
+			woerterListe[i].Datum = 0;
 			for (j=0;j<word_length;j++){
 			woerterListe[i].Wort_Sprache_1[j]='\0';
 			woerterListe[i].Wort_Sprache_2[j]= '\0';
@@ -34,27 +38,27 @@
 			woerterListe[i].Lehrmittel[j]= '\0';
 			woerterListe[i].Lektion[j]= '\0';
 			woerterListe[i].Autor[j]= '\0';
+			
 			}
-			woerterListe[i].Tag=0;
-			woerterListe[i].Monat=0;
-			woerterListe[i].Jahr=0;
+			
 			
 		}//for
 		return woerterListe;
 }//speicherWort
 
-WORT* reallocWordlist(int* size, WORT* original){
+WORT* reallocWordlist(SERVICETOOL* servicetool, WORT* original){
 		int i,j;
 		
-		original=(WORT*) realloc(original,(size[0]+20)*sizeof(WORT));
+		original=(WORT*) realloc(original,(servicetool->sizeWordtable[0]+20)*sizeof(WORT));
 		if (original==NULL){
 			free(original);
 			printf("Fehler bei der Speicherreservierung!");
 			exit(1);
 		}
 		//Initialisierung der Liste mit 0
-		for (i=size[0]-1;i<size[0]+20;i++){
+		for (i=servicetool->sizeWordtable[0]-1;i<servicetool->sizeWordtable[0]+20;i++){
 			original[i].ID_Nummer=0;
+			original[i].Datum = 0;
 			for (j=0;j<word_length;j++){
 			original[i].Wort_Sprache_1[j]='\0';
 			original[i].Wort_Sprache_2[j]= '\0';
@@ -64,9 +68,7 @@ WORT* reallocWordlist(int* size, WORT* original){
 			original[i].Lektion[j]= '\0';
 			original[i].Autor[j]= '\0';
 			}
-			original[i].Tag=0;
-			original[i].Monat=0;
-			original[i].Jahr=0;
+			
 		}
 		
 	
@@ -75,18 +77,25 @@ WORT* reallocWordlist(int* size, WORT* original){
 		return original;
 }
 
-void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, int* sizeIndex){
+void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  HEAD** Index){
 	int i, result = 1;
 	int num = 1;
 	int ID_Nummer_Sprache = 0;
 	char	Sprache_1[word_length];
 	char	Sprache_2[word_length];
-	//char eingabe [word_length];
+	char Lehrmittel[word_length];
+	char Lektion[word_length];
 	char yn;
 	char* ptryn = &yn;
-	//char quit [] = {"quit"};
+	
+	int size [2];
+	int sizeIndex [2];
+	takeSizefromServicetool(servicetool, size, sizeIndex);
+	
 	memset (Sprache_1, '\0', word_length);
 	memset (Sprache_2, '\0', word_length);
+	memset (Lehrmittel, '\0', word_length);
+	memset (Lektion, '\0', word_length);
 	SPRACHEN* languageTable;
 	size_t sizeData = sizeof(SPRACHEN);
 	printf("sizeData %zu\n", sizeData);
@@ -157,47 +166,57 @@ void woerterEingabe(int* size, WORT* woerterListe, WORT** ptr,  HEAD** Index, in
 		saveLanguageList(num,languageTable);
 		free(languageTable);
 		
+		printf("Geben Sie den Namen des Lehrmittels ein \n");
+		secureCharInput(Lehrmittel, word_length);
+		
+		printf("Geben Sie die den Nahmen oder die Nummer der Lektion des Lehrmittels ein \n");
+		secureCharInput(Lektion, word_length);
+		
 		int sizeEingabe = 0;
 		int * ptsizeEingabe = & sizeEingabe;
-		SERVICETOOL* servicetool;
-		servicetool = getServicetool(servicetool);
+		
 		EINGABE* eingabe;
 		eingabe = wordInput(servicetool, Sprache_1, Sprache_2, ptsizeEingabe);
 		i= 0;
 	for (i=0; i<sizeEingabe;i++){
-		//printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit') \n", Sprache_1);
 		
-		//secureCharInput(eingabe, word_length);
-		//result = strcmp(eingabe, quit);
-				//if(result == 0)break ;
+				strcpy(woerterListe[size[1]].Sprache_1, Sprache_1);
+		
 				strcpy(woerterListe[size[1]].Wort_Sprache_1, eingabe[i].Wort_Sprache_1);
-		//memset(eingabe, '\0', word_length);			
-		//printf("Geben Sie den Begriff in %s ein (oder verlassen Sie die Eingabe mit 'quit')\n", Sprache_2);
-		//secureCharInput(eingabe, word_length);
-		//result = strcmp(eingabe, quit);
-				//if(result == 0)break ;
-				strcpy(woerterListe[size[1]].Wort_Sprache_2, eingabe[i].Wort_Sprache_2);
-		//memset(eingabe, '\0', word_length);			
+				
+				strcpy(woerterListe[size[1]].Sprache_2, Sprache_2);
 		
-		woerterListe[size[1]].ID_Nummer=100000+size[1];
+				strcpy(woerterListe[size[1]].Wort_Sprache_2, eingabe[i].Wort_Sprache_2);
+				
+				strcpy(woerterListe[size[1]].Lehrmittel, Lehrmittel);
+				
+				strcpy(woerterListe[size[1]].Lektion, Lektion);
+				
+				woerterListe[size[1]].Datum = eingabe[i].Datum;
+		
+				woerterListe[size[1]].ID_Nummer = eingabe[i].ID_Nummer;
+				
+				
+		
 		*Index=indexingEntry(size[1], woerterListe, Index, sizeIndex);
 		size[1]++;
+		
 		//Test ob es genug Speicherplatz hat
-		if(size[1]+1>=size[0]){*ptr=reallocWordlist(size, woerterListe); size[0]=size[1]+20;}
+		if(size[1]+1>=size[0]){*ptr=reallocWordlist(servicetool, woerterListe); size[0]=size[1]+20;}
 		woerterListe=*ptr;
 	}
+	saveSizeinServicetool(servicetool, size, sizeIndex);
 	
-	free(servicetool);
 	free(eingabe);
 }//woerterEingabe
 
-void woerterAusgabe(int size[1], WORT* woerterListe){
+void woerterAusgabe(SERVICETOOL* servicetool, WORT* woerterListe){
 	int i; 
 	
-		printf(" %d, %d \n", size[0], size[1]);	
-		printf("  ID Nummer Wort 1 	Wort 2\n");
-		for (i=0;i<size[1];i++){
-		printf("  %d         %s        %s \n", woerterListe[i].ID_Nummer,(woerterListe +i) -> Wort_Sprache_1, woerterListe[i].Wort_Sprache_2);
+		printf("%" PRId64", %" PRId64 " \n", servicetool->sizeWordtable[0], servicetool->sizeWordtable[1]);	
+		printf(" Datum \t ID Nummer \t Sprache 1 \t Wort 1 \t Sprach2 \t Wort 2\n");
+		for (i=0;i<servicetool->sizeWordtable[1];i++){
+		printf(" %" PRId64"   %"PRId64" %s   %s  %s   %s \n", woerterListe[i].Datum, woerterListe[i].ID_Nummer,  woerterListe[i].Sprache_1, woerterListe[i].Wort_Sprache_1, woerterListe[i].Sprache_2, woerterListe[i].Wort_Sprache_2);
 		}//for
 			
 		
@@ -207,7 +226,7 @@ void woerterAusgabe(int size[1], WORT* woerterListe){
 	
 }//woerterAusgabe
 
-void saveWordlist(int size[0], WORT* woerterListe) {
+void saveWordlist(SERVICETOOL* servicetool, WORT* woerterListe) {
 	int i;
 	
 	FILE *f;
@@ -218,14 +237,25 @@ void saveWordlist(int size[0], WORT* woerterListe) {
         exit (1);
     }
 	
-    for (i=0;i<size[0];i++){
-		fwrite (&woerterListe[i], sizeof(WORT), 1, f);
+    for (i=0;i<servicetool->sizeWordtable[1];i++){
+		fprintf(f,"  %" PRId64" ;  %" PRId64";%s;%s;%s;%s;%s;%s; \n", woerterListe[i].ID_Nummer, woerterListe[i].Datum,woerterListe[i].Wort_Sprache_1, woerterListe[i].Sprache_1, woerterListe[i].Wort_Sprache_2, woerterListe[i].Sprache_2, woerterListe[i].Lehrmittel, woerterListe[i].Lektion);
+		
+		//fwrite (&woerterListe[i], sizeof(WORT), 1, f);
 	 }
 	 
         fclose(f);
 	
 }
-void openWordlist( int* size , WORT* woerterListe){
+void openWordlist( int64_t size , WORT* woerterListe){
+	char line[200];
+	memset(line, '\0', 200);
+	char* token;
+	
+	typedef struct {
+		char string [word_length];
+	} ZWISCHENSPEICHER;
+	ZWISCHENSPEICHER* zwischenspeicher = malloc(30*sizeof(ZWISCHENSPEICHER));
+	generic_initializer(zwischenspeicher, sizeof(ZWISCHENSPEICHER), 30);
 	
 	int i;
 	
@@ -237,13 +267,49 @@ void openWordlist( int* size , WORT* woerterListe){
 		exit (1);
 	}
 		
-		for(i=0;i<size[0];i++)
-		fread(&woerterListe[i], sizeof(WORT),1,f);
 		
+		for (i=0; i<size; i++){
+		fgets(line, 200, f);		
+		
+		token = strtok(line, ";");
+		
+		strcpy(zwischenspeicher[0].string, token);
+		
+		for (int j=1;j<8;j++){
+		token = strtok(NULL, ";");
+		token[strcspn(token, "\n")] = 0; //remove \n at the end of the input string	
+		
+		strcpy (zwischenspeicher[j].string, token);}
+		
+		woerterListe[i].ID_Nummer = atoi(zwischenspeicher[0].string); //cast von char zu int
+		
+		woerterListe[i].Datum = atoi(zwischenspeicher[1].string);
+		
+		strcpy(woerterListe[i].Sprache_1, zwischenspeicher[3].string);
+		
+		strcpy(woerterListe[i].Wort_Sprache_1, zwischenspeicher[2].string);
+				
+		strcpy(woerterListe[i].Sprache_2, zwischenspeicher[5].string);
+		
+			
+		strcpy(woerterListe[i].Wort_Sprache_2, zwischenspeicher[4].string);
+		
+		strcpy(woerterListe[i].Lehrmittel, zwischenspeicher[6].string);
+		
+		strcpy(woerterListe[i].Lektion, zwischenspeicher[7].string);
+		
+		
+		
+		
+		//token[strcspn(token, "\n")] = 0; //remove \n at the end of the input string
+		
+		//fscanf(f, "%" SCNd64"  %s  %s", &woerterListe[i].ID_Nummer, woerterListe[i].Wort_Sprache_1, woerterListe[i].Wort_Sprache_2 );
+		//fread(&woerterListe[i], sizeof(WORT),1,f);
+	}
 		fclose(f);
-		
-		for(i=0;i<size[1];i++)
-		printf("%s %s \n", woerterListe[i].Wort_Sprache_1, woerterListe[i].Wort_Sprache_2);
+		free(zwischenspeicher);
+		for(i=0;i<size;i++)
+		printf("  %" PRId64"   %s   %s  %s  %s \n", woerterListe[i].ID_Nummer, woerterListe[i].Sprache_1, woerterListe[i].Wort_Sprache_1, woerterListe[i].Sprache_2, woerterListe[i].Wort_Sprache_2);
 		
 	}
 	
@@ -281,19 +347,15 @@ void openWordlist( int* size , WORT* woerterListe){
 		return size;
 	}
 
-WORT* createTable (int* size) {
+WORT* createTable (SERVICETOOL* servicetool) {
 	
 	
-	
-	
-	
-	size=getSize(size);
 	
 
-	WORT* woerterListe = speicherWort(size);//free() im main.c
+	WORT* woerterListe = speicherWort(servicetool->sizeWordtable[0]);//free() im main.c
 
 		
-	openWordlist(size,woerterListe);
+	openWordlist(servicetool->sizeWordtable[1],woerterListe);
 	
 	return woerterListe;
 	
@@ -310,6 +372,16 @@ HEAD* indexingEntry(int element, WORT* woerterliste, HEAD** Index, int* sizeInde
 	
 	if (sizeIndex[0]-sizeIndex[1]<10){ *Index=realloc_Index(sizeIndex, Indexcopy, size);}
 	Indexcopy=*Index;
+	strcpy(line, woerterliste[element].Sprache_1);
+	
+	token = strtok (line, " ,.-;:'");
+		while(token != NULL){	
+			strcpy(word, token);
+			laenge = insertElement(Indexcopy, sizeIndex[1], kontrolle, woerterliste[element].ID_Nummer, word);
+			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}		
+			token = strtok (NULL, " ,.-;:'");
+		}
+		
 	strcpy(line, woerterliste[element].Wort_Sprache_1);
 	
 	token = strtok (line, " ,.-;:'");
@@ -319,6 +391,16 @@ HEAD* indexingEntry(int element, WORT* woerterliste, HEAD** Index, int* sizeInde
 			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}		
 			token = strtok (NULL, " ,.-;:'");
 		}
+		strcpy(line, woerterliste[element].Sprache_2);
+	
+	token = strtok (line, " ,.-;:'");
+		while(token != NULL){	
+			strcpy(word, token);
+			laenge = insertElement(Indexcopy, sizeIndex[1], kontrolle, woerterliste[element].ID_Nummer, word);
+			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}
+			token = strtok (NULL, " ,.-;:'");
+		}
+		
 	strcpy(line, woerterliste[element].Wort_Sprache_2);
 	
 	token = strtok (line, " ,.-;:'");
@@ -328,12 +410,22 @@ HEAD* indexingEntry(int element, WORT* woerterliste, HEAD** Index, int* sizeInde
 			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}
 			token = strtok (NULL, " ,.-;:'");
 		}
+		
+			strcpy(word, woerterliste[element].Lehrmittel);	
+			laenge = insertElement(Indexcopy, sizeIndex[1], kontrolle, woerterliste[element].ID_Nummer, word);
+			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}
+			
+			strcpy(word, woerterliste[element].Lektion)	;
+			laenge = insertElement(Indexcopy, sizeIndex[1], kontrolle, woerterliste[element].ID_Nummer, word);
+			if (laenge>sizeIndex[1]) {sizeIndex[1]=sizeIndex[1]+1;}
+			
+		
 	
 	//printIndex(*Index, sizeIndex);	
 	return *Index;
 }
-void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, int* sizeTable, int* sizeIndex){
-	int n = sizeTable[1];
+void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, SERVICETOOL* servicetool){
+	int n = servicetool->sizeWordtable[1];
 	int i = 0;
 	int j = 0;
 	int kontrolle = 1;
@@ -355,33 +447,64 @@ void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, int* sizeTable, 
 	strcpy(word[5], table[positionTable].Lektion);
 	strcpy(word[6], table[positionTable].Autor);
 	for(i=0;i<7;i++){
-	positionIndex = searchString(index, word[i], pos, sizeIndex[1], ptr);
+	positionIndex = searchString(index, word[i], pos, servicetool->sizeIndex[1], ptr);
 	if (kontrolle!=0){ //kontrollieren ob das Wort in der Liste ist
 		int check = walktrough_linkedList_searchDelete(index, positionIndex, IDNummer);
 		if (check == 0){
-						for(j=positionIndex; j<sizeIndex[1]; j++){
+						for(j=positionIndex; j<servicetool->sizeIndex[1]; j++){
 							zwischenablage = index[j+1].next; // Pointer verschieben
 							index[j].next = zwischenablage;
 							
 							index[j] = index[j+1];//Stichwort verschieben
 							
 						}
-						sizeIndex[1]--;
+						servicetool->sizeIndex[1]--;
 					}
 				}
 			}
 }
-void searchElement (WORT* table, HEAD* Index, int*sizeTable, int* sizeIndex){
+int searchAbfrage (HEAD* Index, char* Sprache, int64_t* listeIDNummern, int64_t** listeIDNummerndptr, SERVICETOOL* servicetool){
+	char Begriff[word_length];
+	memset(Begriff, '\0', word_length);
+	strcpy(Begriff, Sprache);
+	int position [3] = {0, 0, 0};
+	int kontrolle = 1;
+	int* ptr = &kontrolle;
+	int result = 0;
+	int AnzahlIDNummern = 10;
+	int size[2];
+	int sizeIndex [2];
+	takeSizefromServicetool(servicetool, size, sizeIndex);
+	
+	
+	int n =sizeIndex[1];
+	
+	
+	result=searchString(Index, Begriff, position, n, ptr);
+	
+	if (kontrolle==0){printf("Suchbegriff existiert nicht\n");}
+	else{	
+		
+		AnzahlIDNummern = walktrough_linkedList_search(Index, result, listeIDNummern, listeIDNummerndptr, AnzahlIDNummern);	
+	
+	}
+	return AnzahlIDNummern;
+}
+void searchElement (WORT* table, HEAD* Index, SERVICETOOL* servicetool){
 	char Begriff[word_length];
 	memset(Begriff, '\0', word_length);
 	int position [3] = {0, 0, 0};
 	int kontrolle = 1;
 	int* ptr = &kontrolle;
 	int result = 0;
-	int size[2] = {0,0};
+	int AnzahlIDNummern = 10;
+	int size [2];
+	int sizeIndex [2];
+	takeSizefromServicetool(servicetool, size, sizeIndex);
+	
 	int i = 0;
 	int n =sizeIndex[1];
-	int laengeTabelle = sizeTable[1];
+	int laengeTabelle = size[1];
 	
 	printf("Geben Sie einen Suchbegriff ein \n");
 
@@ -391,15 +514,17 @@ void searchElement (WORT* table, HEAD* Index, int*sizeTable, int* sizeIndex){
 	
 	if (kontrolle==0){printf("Suchbegriff existiert nicht\n");}
 	else{	
-		int* listeIDNummern = malloc(sizeof(int)*10);
+		int64_t* listeIDNummern = malloc(sizeof(int64_t)*10);
 		for (i=0;i<10;i++){
 			listeIDNummern[i] = 0;
 		}
-		size[0] = walktrough_linkedList_search(Index, result, listeIDNummern);
+		int64_t** listeIDNummerndptr = &listeIDNummern;
 		
-		WORT* elemente = speicherWort(size);
+		AnzahlIDNummern = walktrough_linkedList_search(Index, result, listeIDNummern, listeIDNummerndptr, AnzahlIDNummern);
+		
+		WORT* elemente = speicherWort(size[1]);
 	
-		for(i=0;i<size[0];i++){
+		for(i=0;i<AnzahlIDNummern;i++){
 		
 			result = searchTable(table, listeIDNummern[i], laengeTabelle , ptr); 
 			elemente[i] = table[result]; //gefährlich wegen des kopierens der Pointer
@@ -411,7 +536,7 @@ void searchElement (WORT* table, HEAD* Index, int*sizeTable, int* sizeIndex){
 	}
 }
 
-int searchTable(WORT* table, int IDNummer, int n, int* ptr){
+int searchTable(WORT* table, int64_t IDNummer, int n, int* ptr){
 	int position=0;
 	int previousPosition=0;
 	int upperLimit=n-1;
@@ -444,48 +569,43 @@ int searchTable(WORT* table, int IDNummer, int n, int* ptr){
 	return position;
 }
 
-void deleteElement(WORT* table, HEAD* index, int* sizetable, int* sizeIndex){
+void deleteElement(WORT* table, HEAD* index, SERVICETOOL* servicetool){
 	int IDNummer=0;
 	int kontrolle = 0;
 	int* ptr = &kontrolle;
+	int size [2];
+	int sizeIndex [2];
+	takeSizefromServicetool(servicetool, size, sizeIndex);
+	
+	
 	printf("Geben Sie die IDNummer des zu löschenden Elementes ein\n");
 	IDNummer = secureIntInput();
 	
-	if(IDNummer <100000 || IDNummer > 100000+sizetable[1]){
+	if(IDNummer > size[1]){
 		printf("Geben Sie eine vorhandene IDNummer ein\n");return;}
 	
-	deleteIndexElement(table, index, IDNummer, sizetable, sizeIndex);
-	deleteTableElement(table, IDNummer, sizetable, ptr);
+	deleteIndexElement(table, index, IDNummer, servicetool);
+	deleteTableElement(table, IDNummer, servicetool, ptr);
 	
 	printf("Element mit IDNummer %d wurde gelöscht \n", IDNummer);
+	
+	
+	
+	saveSizeinServicetool(servicetool, size, sizeIndex);
 }
 
-void deleteTableElement(WORT* table, int IDNummer, int* sizeTable, int*ptr){
-	int n = sizeTable[1];
+void deleteTableElement(WORT* table, int IDNummer, SERVICETOOL* servicetool, int*ptr){
+	int n = servicetool->sizeWordtable[1];
 	int result = 0;
 	int i;
-	//WORT* zwischenablage;
-	//Position des zu löschenden Elementes ermitteln
+	
 	result = searchTable(table, IDNummer, n, ptr);
 	for (i=result;i<n;i++){
-	//pointer separat transferieren
-	//zwischenablage->Wort_Sprache_1 	= table[i].Wort_Sprache_1;
-	//zwischenablage->Wort_Sprache_2	= table[i].Wort_Sprache_2;
-	//zwischenablage->Sprache_1 		= table[i].Sprache_1;
-	//zwischenablage->Sprache_2 		= table[i].Sprache_2;
-	//zwischenablage->Lehrmittel 		= table[i].Lehrmittel;
-	//zwischenablage->Lektion 		= table[i].Lektion;
-	//zwischenablage->Autor 			= table[i].Autor;
+	
 	
 	table[i] = table[i+1];
 	
-	//table[i].Wort_Sprache_1;	= zwischenablage->Wort_Sprache_1;
-	//table[i].Wort_Sprache_2;	= zwischenablage->Wort_Sprache_2;
-	//table[i].Sprache_1;			= zwischenablage->Sprache_1;
-	//table[i].Sprache_2;			= zwischenablage->Sprache_2;
-	//table[i].Lehrmittel;		= zwischenablage->Lehrmittel;
-	//table[i].Lektion;			= zwischenablage->Lektion;
-	//table[i].Autor;				= zwischenablage->Autor;
+	
 	}
-	sizeTable[1] = sizeTable[1]-1;
+	servicetool->sizeWordtable[1] = servicetool->sizeWordtable[1]-1;
 }
