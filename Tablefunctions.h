@@ -12,6 +12,21 @@
 #include"eingabe.h"
 #include"idnummer.h"
 
+typedef struct {
+	
+	char Lehrmittel [word_length];
+	
+	struct lektion * next;
+}LEHRMITTEL;
+
+typedef struct lektion {
+	char Lektion [word_length];
+
+	struct lektion * next;
+}LEKTION; 
+
+
+
 
 typedef struct {
 	
@@ -43,16 +58,23 @@ typedef struct {
  
  void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  HEAD** Index);
  
+ SPRACHEN* getSprachen(int* num);
+ 
+ int neueSpracheEingeben(SPRACHEN* languageTable, SPRACHEN** languageTabledptr, char* Sprache, int num);
+ 
+ int spracheAuswaehlen(SPRACHEN* languagetable, char* Sprache, int num );
+ 
+ int lehrmittelAuswaehlen(LEHRMITTEL* lehrmittel, char* Lehrmittel, SERVICETOOL* servicetool );
+ 
+ void walktrough_linkedListLehrmittel(LEHRMITTEL* element, int position);
+ 
  void woerterAusgabe(SERVICETOOL* servicetool, WORT* woerterListe);
  
  void saveWordlist(SERVICETOOL* servicetool, WORT* woerterListe);
  
  void openWordlist( int64_t size , WORT* woerterListe);
  
- void saveSize(int* size);
- 
- int* getSize(int*size);
- 
+  
  WORT* createTable(SERVICETOOL* servicetool);
  
  HEAD* indexingEntry(int element, WORT* woerterliste, HEAD** Index, int* sizeIndex);
@@ -70,6 +92,20 @@ typedef struct {
 void deleteIndexElement(WORT* table, HEAD* index, int IDNummer, SERVICETOOL* servictool);
 
 char *strremove(char *str, const char *sub);
+
+void openLehrmittel(LEHRMITTEL* lehrmittel, SERVICETOOL* servicetool);
+
+LEHRMITTEL* getLehrmittel(SERVICETOOL* servicetool);
+
+void freeLehrmittel(LEHRMITTEL* lehrmittel, SERVICETOOL* servicetool);
+
+void reCreate_linkedListLehrmittel(LEHRMITTEL* lehrmittel, int position, char* Lektion);
+
+void create_linkedListLehrmittel(LEHRMITTEL* lehrmittel, int position, char* Lektion);
+
+void saveLehrmittel(SERVICETOOL* servicetool, LEHRMITTEL* lehrmittel);
+
+void walktrough_linkedList_printFileLehrmittel(LEHRMITTEL* element, int position, FILE* f );
 
 
 #endif

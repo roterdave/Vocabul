@@ -78,15 +78,16 @@ WORT* reallocWordlist(SERVICETOOL* servicetool, WORT* original){
 }
 
 void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  HEAD** Index){
-	int i, result = 1;
+	int i;
+	
 	int num = 1;
-	int ID_Nummer_Sprache = 0;
+	int* ptrNum = &num;
+	
 	char	Sprache_1[word_length];
 	char	Sprache_2[word_length];
 	char Lehrmittel[word_length];
 	char Lektion[word_length];
-	char yn;
-	char* ptryn = &yn;
+	
 	
 	int size [2];
 	int sizeIndex [2];
@@ -96,81 +97,46 @@ void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  H
 	memset (Sprache_2, '\0', word_length);
 	memset (Lehrmittel, '\0', word_length);
 	memset (Lektion, '\0', word_length);
-	SPRACHEN* languageTable;
-	size_t sizeData = sizeof(SPRACHEN);
-	printf("sizeData %zu\n", sizeData);
-	num = getNum(num);
-	languageTable = generic_malloc(sizeData, num);
-	generic_initializer(languageTable, sizeData, num);
-	openLanguageList(num, languageTable);
 	
-		printf("Wählen Sie die erste Sprache\n");
-		printf("num = %d", num);	
+	SPRACHEN* languageTable = getSprachen(ptrNum);
 	
-	for (i=0; i<num; i++){
-		printf(" %s\n", languageTable[i].Sprache);
-		}
+	SPRACHEN** languageTabledptr = &languageTable;
 	
-		secureCharInput(Sprache_1, word_length);
 	
-		for (i=0; i<num; i++){
-			result = strcmp(Sprache_1, languageTable[i].Sprache);
-			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; 
-				printf(" %s ist bereits in in der Datenbank vorhanden\n", languageTable[i].Sprache);
-				break;}
+		spracheAuswaehlen(languageTable, Sprache_1, num);
 		
-		}
-		if (result != 0){
-			
-		printf("Die Sprache, welche Sie eingeben haben, ist noch nicht in der Datenbank.\n");
-		printf("Möchten Sie %s der Datenbank hinzufügen? (y/n)\n", Sprache_1);
+		num = neueSpracheEingeben(languageTable, languageTabledptr, Sprache_1, num);
 		
-		secure_Char_Input(ptryn);
-	
-		if (yn == 'y'){ 		
-			languageTable = generic_realloc(languageTable, sizeData, num+1);
-			
-			strcpy(languageTable[num-1].Sprache, Sprache_1); }
-			num++;
-		}
+		
 			printf("Wählen Sie die zweite Sprache\n");
-		
-	for (i=0; i<num; i++){
-		printf(" %s\n", languageTable[i].Sprache);
-		}
-	
-		secureCharInput(Sprache_2, word_length);
-	
-		for (i=0; i<num; i++){
-			result = strcmp(Sprache_2, languageTable[i].Sprache);
-			if (result == 0){ID_Nummer_Sprache = languageTable[i].ID_Nummer; 
-					printf(" %s ist bereits in in der Datenbank vorhanden\n", languageTable[i].Sprache);
-					break;}
-		}
-		
-		if (result != 0){
-		printf("Die Sprache, welche Sie eingeben haben, ist noch nicht in der Datenbank.\n");
-		printf("Möchten Sie %s der Datenbank hinzufügen? (y/n)\n", Sprache_2);
-		
-		secure_Char_Input(ptryn);
-		
-		if (yn == 'y'){ 			
-			languageTable = generic_realloc(languageTable, sizeData, num+1);
 			
-			strcpy(languageTable[num-1].Sprache, Sprache_2); }
-			num++;
-		}	
+		spracheAuswaehlen(languageTable, Sprache_2, num);
+		num = neueSpracheEingeben(languageTable, languageTabledptr, Sprache_2, num);
+		
+	
 			
 			
 		saveNum(num);
 		saveLanguageList(num,languageTable);
 		free(languageTable);
 		
-		printf("Geben Sie den Namen des Lehrmittels ein \n");
-		secureCharInput(Lehrmittel, word_length);
 		
-		printf("Geben Sie die den Nahmen oder die Nummer der Lektion des Lehrmittels ein \n");
+		LEHRMITTEL* lehrmittel = 0; 
+        lehrmittel = getLehrmittel(servicetool);
+        
+        i = lehrmittelAuswaehlen(lehrmittel, Lehrmittel, servicetool);
+        
+		walktrough_linkedListLehrmittel(lehrmittel, i);
+		
+				
+		printf("Geben Sie die den Namen oder die Nummer der Lektion des Lehrmittels ein \n");
+		
 		secureCharInput(Lektion, word_length);
+		create_linkedListLehrmittel(lehrmittel, i, Lektion);
+		
+		saveLehrmittel(servicetool, lehrmittel);
+		
+		freeLehrmittel(lehrmittel, servicetool);
 		
 		int sizeEingabe = 0;
 		int * ptsizeEingabe = & sizeEingabe;
@@ -178,6 +144,7 @@ void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  H
 		EINGABE* eingabe;
 		eingabe = wordInput(servicetool, Sprache_1, Sprache_2, ptsizeEingabe);
 		i= 0;
+		
 	for (i=0; i<sizeEingabe;i++){
 		
 				strcpy(woerterListe[size[1]].Sprache_1, Sprache_1);
@@ -209,6 +176,101 @@ void woerterEingabe(SERVICETOOL* servicetool, WORT* woerterListe, WORT** ptr,  H
 	
 	free(eingabe);
 }//woerterEingabe
+
+SPRACHEN* getSprachen(int* num){
+	size_t sizeData = sizeof(SPRACHEN);	
+	int size = getNum(*num);
+	*num = size;
+	SPRACHEN * languageTable = generic_malloc(sizeData, size);
+	generic_initializer(languageTable, sizeData, size);
+	openLanguageList(size, languageTable);
+	return languageTable;
+	}
+
+int neueSpracheEingeben(SPRACHEN* languageTable, SPRACHEN** languageTabledptr, char* Sprache, int num){
+	
+		char yn;
+		char* ptryn = &yn;
+		int i = 0;
+		int result = 0;
+		
+		printf("Oder möchten Sie eine neue Sprache eingeben (y/n)?");
+		
+		falscher_Buchstabe:
+		
+		secure_Char_Input(ptryn);
+		
+		if (yn!= 'y' && yn!= 'n'){ printf("Geben Sie y oder n ein! "); goto falscher_Buchstabe;}
+		
+		if (yn=='y'){
+		
+		secureCharInput(Sprache, word_length);
+	
+		for (i=0; i<num; i++){
+			result = strcmp(Sprache, languageTable[i].Sprache);
+			if (result == 0){//ID_Nummer_Sprache = languageTable[i].ID_Nummer; 
+				printf(" %s ist bereits in in der Datenbank vorhanden\n", languageTable[i].Sprache);
+				break;}
+		
+		}
+		if (result != 0){
+			
+			printf("Die Sprache, welche Sie eingeben haben, ist noch nicht in der Datenbank.\n");
+			printf("Möchten Sie %s der Datenbank hinzufügen? (y/n)\n", Sprache);
+		
+			falscher_Buchstabe2:
+			
+			secure_Char_Input(ptryn);
+			
+			if (yn!= 'y' && yn!= 'n'){ printf("Geben Sie y oder n ein! "); goto falscher_Buchstabe2;}
+	
+			if (yn == 'y'){ 	
+				size_t sizeData = sizeof(SPRACHEN);	
+				languageTable = generic_realloc(languageTable, sizeData, num+1);
+				* languageTabledptr = languageTable;
+			
+				strcpy(languageTable[num-1].Sprache, Sprache); 
+				}
+				num++;
+			}
+		}
+		return num;
+}
+int spracheAuswaehlen(SPRACHEN* languageTable, char* Sprache, int num ){
+	
+		int i = 0;
+        printf("Wählen Sie die erste Sprache. Geben Sie die entsprechende Nummer ein\n");
+		printf("num = %d \n", num);	
+	
+	for (i=0; i<num; i++){
+		printf("[%d]  %s\n", i, languageTable[i].Sprache);
+		}
+		i = secureIntInput();
+		
+		strcpy (Sprache, languageTable[i].Sprache);
+		
+		printf("Sie haben %s gewählt.", Sprache);
+		
+		return 0;
+	}
+	
+int lehrmittelAuswaehlen(LEHRMITTEL* lehrmittel, char* Lehrmittel, SERVICETOOL* servicetool ){
+	
+		int i = 0;
+        printf("Wählen Sie das Lehrmittel. Geben Sie die entsprechende Nummer ein\n");
+		printf("num = %" PRId64" \n", servicetool->sizeLehrmittel);	
+	
+	for (i=0; i<servicetool->sizeLehrmittel; i++){
+		printf("[%d]  %s\n", i, lehrmittel[i].Lehrmittel);
+		}
+		i = secureIntInput();
+		
+		strcpy (Lehrmittel, lehrmittel[i].Lehrmittel);
+		
+		printf("Sie haben %s gewählt.", Lehrmittel);
+		
+		return i;
+	}
 
 void woerterAusgabe(SERVICETOOL* servicetool, WORT* woerterListe){
 	int i; 
@@ -313,39 +375,7 @@ void openWordlist( int64_t size , WORT* woerterListe){
 		
 	}
 	
-	void saveSize(int* size) {
 	
-	int i;
-	FILE *f;
-	f = fopen("Size.bin", "w");
-	if (f == NULL)
-    {
-        fprintf(stderr, "\nError opening file\n");
-        exit (1);
-	}
-		for (i=0;i<2;i++){
-		fwrite(&size[i],sizeof(int),1,f);
-		}
-     fclose(f);
-	 }
-
-	
-	int* getSize(int*size){
-		int i;
-		FILE *f;
-	f = fopen("Size.bin", "r");
-	if (f== NULL)
-	{
-		fprintf(stderr, "\n Error opening file\n");
-		exit (1);
-	}
-		for (i=0;i<2;i++){
-		fread(&size[i], sizeof(int),1,f);
-		}
-		fclose(f);
-		
-		return size;
-	}
 
 WORT* createTable (SERVICETOOL* servicetool) {
 	
@@ -608,4 +638,191 @@ void deleteTableElement(WORT* table, int IDNummer, SERVICETOOL* servicetool, int
 	
 	}
 	servicetool->sizeWordtable[1] = servicetool->sizeWordtable[1]-1;
+}
+
+void openLehrmittel(LEHRMITTEL* lehrmittel, SERVICETOOL* servicetool){
+	
+	int i;
+	char line[200];
+	memset(line, '\0', 200);
+	char* token;
+	
+	
+	FILE *f;
+	f = fopen("Lehrmittel.txt", "r");
+	if (f == NULL)
+	{
+        fprintf(stderr, "\nError opening file\n");
+        exit (1);
+    }
+    //fscanf(f, "%d %d", &sizeIndex[0],&sizeIndex[1]); //nicht mehr relevant, da sizeIndex jetzt vom Servictool
+    
+	
+	//fgets(line, 200, f);//erste Linie auslesen damit sie nicht in den Index gelangt
+	
+	for (i=0; i<servicetool->sizeLehrmittel; i++){
+		fgets(line, 200, f);
+		token = strtok(line, ";");		
+		
+		token[strcspn(token, "\n")] = 0; //remove \n at the end of the input string
+		strcpy(lehrmittel[i].Lehrmittel,token); 
+		
+		//reCreate_linkedList(Index, i, temp);
+		token = strtok (NULL, ";");
+		//token[strcspn(token, "\n")] = 0;
+		while(token != NULL ){
+			
+			if (strcmp(token, "\n") != 0){
+			reCreate_linkedListLehrmittel(lehrmittel, i, token);}
+			token = strtok (NULL, ";");
+		}
+	} 
+	
+	
+	
+	fclose(f);
+	
+}
+LEHRMITTEL* getLehrmittel(SERVICETOOL* servicetool){
+	LEHRMITTEL* lehrmittel;
+	size_t sizeData = sizeof(LEHRMITTEL);
+	printf("sizeData %zu\n", sizeData);
+
+	lehrmittel = generic_malloc(sizeData, servicetool->sizeLehrmittel);
+	generic_initializer(lehrmittel, sizeData, servicetool->sizeLehrmittel);
+	openLehrmittel(lehrmittel, servicetool);
+	return lehrmittel;
+	}
+	
+void freeLehrmittel(LEHRMITTEL* lehrmittel, SERVICETOOL* servicetool){
+		int i;
+		LEKTION* newElement = NULL; 
+		LEKTION* oldElement = NULL;
+//Schleife welche den Index durchläuft bis zum letzten vorhandenen Element und alle Zeiger befreit		
+	for (i=0; i<servicetool->sizeLehrmittel;i++){
+		
+		if (lehrmittel[i].next != NULL) {newElement=lehrmittel[i].next;
+
+	//Schleife welche alle pointer einer linked list befreit	
+			
+			do{ 
+				
+				if (newElement->next!= NULL){
+					
+					oldElement=newElement;
+					newElement=newElement->next;
+			
+					free(oldElement);}				
+				}
+			while(newElement->next != NULL);
+			free(newElement);
+		}
+	}
+	//free(ptrKontrolle);
+	free(lehrmittel);
+	
+}
+void reCreate_linkedListLehrmittel(LEHRMITTEL* lehrmittel, int position, char* Lektion){
+	LEKTION * q, *p, *h;
+	q=(LEKTION*) malloc(sizeof(LEKTION));
+	generic_initializer(q, sizeof(LEKTION),1);
+	if (lehrmittel[position].next==NULL){
+	lehrmittel[position].next=q;}
+	else {	p=lehrmittel[position].next;
+			do{ h=p->next;
+				if(h==NULL) break; //if else statement da der do Loop sonst einmal zuviel durchlaufen wird bzw p -> ins Nirvana zeigt
+				else p=h;}
+			while (h!=NULL);
+			p->next=q;}
+	
+	
+	strcpy(q->Lektion,Lektion);
+	
+	q->next=NULL;
+	
+	}
+	
+void walktrough_linkedListLehrmittel(LEHRMITTEL* element, int position){
+		LEKTION* newElement;
+		int control = 0;
+		if (element[position].next == NULL) {printf("Keine Nummern vorhanden\n");return;}
+		else{newElement=element[position].next;}
+		printf(" Stichwort %s: IDNummer(n): ", element[position].Lehrmittel); 
+	do{
+		if (newElement->next!=NULL) {
+			printf(" %s " , newElement->Lektion);
+			newElement=newElement->next;
+			 } 
+		else {printf(" %s \n", newElement->Lektion); control = 1;}
+		}
+	
+	while(control==0);
+	
+		
+}
+
+void create_linkedListLehrmittel(LEHRMITTEL* lehrmittel, int position, char* Lektion){
+	LEKTION * q, *p, *h;
+	q= malloc(sizeof(LEKTION));
+	if (lehrmittel[position].next==NULL){
+	lehrmittel[position].next=q;}
+	else {	p=lehrmittel[position].next;
+			do{ h=p->next;
+				if(h==NULL) break; //if else statement da der do Loop sonst einmal zuviel durchlaufen wird bzw p -> ins Nirvana zeigt
+				else p=h;}
+			while (h!=NULL);
+			p->next=q;}
+	
+	strcpy (q->Lektion, Lektion);
+	
+	q->next=NULL;
+	
+	}
+	
+void saveLehrmittel(SERVICETOOL* servicetool, LEHRMITTEL* lehrmittel) {
+	
+	int i;
+	
+	FILE *f;
+	f = fopen("Lehrmittel.txt", "w");
+	if (f == NULL)
+    {
+        fprintf(stderr, "\nError opening file\n");
+        exit (1);
+    }
+	
+	
+    for (i=0;i<servicetool->sizeLehrmittel;i++){
+		fprintf(f, "%s;", lehrmittel[i].Lehrmittel);
+		
+		walktrough_linkedList_printFileLehrmittel(lehrmittel, i, f);
+	
+	
+		
+	 }
+	 
+        fclose(f);
+	
+}
+
+void walktrough_linkedList_printFileLehrmittel(LEHRMITTEL* element, int position, FILE* f ){
+		LEKTION* newElement;
+		int control = 0;
+		if (element[position].next == NULL) {return;}
+		else{newElement=element[position].next;}
+
+		
+	do{
+		
+		
+		if (newElement->next!=NULL) {
+			fprintf(f, "%s;", newElement->Lektion);
+			newElement=newElement->next;	
+			}
+		else {fprintf(f, "%s;\n", newElement->Lektion);control = 1;}
+			 
+		}
+	
+	while(control==0);
+	
 }

@@ -86,9 +86,9 @@ EINGABE* wordInput(SERVICETOOL* servicetool, char* Sprache_1, char* Sprache_2, i
 	
 	// die Eingabe von quit wieder löschen
 	
-		eingabe[i-1] = eingabe[i];
+	//	eingabe[i-1] = eingabe[i];
 		
-		decrementID_Nummer(servicetool);
+		
 		
 		i= i-1;
 	

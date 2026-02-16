@@ -15,6 +15,7 @@ typedef struct {
 	int64_t		ID_Nummer;
 	int64_t sizeWordtable[2];
 	int64_t sizeIndex[2];
+	int64_t sizeLehrmittel;
 	
 } SERVICETOOL;
 

@@ -40,7 +40,7 @@ char *secureCharInput(char*str, size_t wortlaenge){
 		}while(buff[i] != '\n');
 	
 	
-	if (i>laenge){
+	if (i>laenge-1){
 		printf(" Ihre Eingabe ist zu lange. Sie dürfen nicht mehr als %zu Buchstaben verwenden\n", laenge);
 		secureCharInput(str, wortlaenge);
 		}

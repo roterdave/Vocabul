@@ -37,15 +37,31 @@ int abfrage(WORT* table, HEAD* index, SERVICETOOL* servicetool){
 		
 		printf("Geben Sie eine Sprache ein.\n");
 		
-		secureCharInput(Sprache, word_length);
+		int num = 1;
+		int* ptrNum = &num;
+		
+		SPRACHEN* languageTable = getSprachen(ptrNum);
+	
+		spracheAuswaehlen(languageTable, Sprache, num);
+		
+		
 		
 		printf("Geben Sie ein Lehrmittel ein.\n");
 		
-		secureCharInput(Lehrmittel, word_length);
+		LEHRMITTEL* lehrmittel = 0; 
+        lehrmittel = getLehrmittel(servicetool);
+        
+        i = lehrmittelAuswaehlen(lehrmittel, Lehrmittel, servicetool);
+        
+		walktrough_linkedListLehrmittel(lehrmittel, i);
+		
+		
 		
 		printf("Geben Sie die Lektion ein. \n");
-		secureCharInput(Lektion, word_length);
 		
+		secureCharInput(Lektion, word_length);
+		free(languageTable);
+		freeLehrmittel(lehrmittel, servicetool);
 		
 		
 		int64_t* listeIDNummern1 = malloc(sizeof(int64_t)*10);

@@ -45,6 +45,7 @@ int saveServicetool(SERVICETOOL* servicetool){
 		fprintf(f, " %" PRId64 " \n", servicetool->ID_Nummer);
 		fprintf(f, " %" PRId64 " %" PRId64 "\n", servicetool->sizeWordtable[0], servicetool->sizeWordtable[1]);
 		fprintf(f, " %" PRId64 " %" PRId64 "\n", servicetool->sizeIndex[0], servicetool->sizeIndex[1]);
+		fprintf(f, " %" PRId64 " \n", servicetool->sizeLehrmittel);
 		
 	
 		
@@ -88,6 +89,12 @@ int openServicetool(SERVICETOOL* servicetool){
 		servicetool->sizeIndex[0] = atoi(token);
 		token = strtok (NULL, " ");
 		servicetool->sizeIndex[1] = atoi(token);
+		
+		fgets(line, 200, f);
+		token = strtok(line, " ");
+		token[strcspn(token, "\n")] = 0;
+		servicetool->sizeLehrmittel = atoi(token);
+		
 			
 	
 	
